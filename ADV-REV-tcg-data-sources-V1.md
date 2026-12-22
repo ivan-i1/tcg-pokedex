@@ -243,3 +243,79 @@ Ordered by how much each answer unblocks. Q1–Q5 are carried over from V0; Q6 o
 4. Normalise stage, Tag Team, Mega and rarity; fix letter-prefixed card numbers.
 5. Write one trimmed JSON into `server/data/`, with the upstream commit and licence notices.
 6. Add the gates from §4.7, then the weekly refresh.
+
+## 10. Ivan's Answers
+
+### 8. Questions for the next dump
+
+- **Q7.** Ignore baby pre-evolutions, so Jigglypuff, Chansey and the rest count from Basic cards?
+Don't ignore baby preevolutions, the main goal is to be able to build a physical card pokedex with the cheapest cards
+- **Q6.** Show the 40-set newest-first answer, the 29-set trimmed one, or both?
+Newest first
+- **Q2.** Fold galleries and vaults into their parent set?
+yes
+- **Q1.** Leave out promos, McDonald's, POP and trainer kits?
+yes
+- **Q4.** Go back as far as needed (2018 in practice)?
+yes
+- **Q8.** Is TCGdex plus PokéAPI alone acceptable, dropping pokemontcg.io?
+yes
+- **Q9.** Rainbow and gold: merge into one colour, or look for a way to keep both?
+keep both, prices might vary between them
+- **Q10.** Two-type cards: colour by the first type, or split the chip?
+Split the chip
+- **Q11.** Primal Kyogre and Groudon: exclude them like Megas, or allow them?
+exclude like megas
+- **Q5.** Weekly refresh as a pull request you approve?
+do it monthly
+- **Q3.** Reject evolved Pokémon whose card has neither stage nor "evolves from"?
+yes
+- **Q12.** Should a Pokémon count for a set if its only card there is a secret or illustration rare?
+yes, ultimately, it should appear on other sets or none at all, showing the way to complete the pokedex in the cheapest way
+
+### 5. Dark areas
+
+| Question | Searched | Why empty | What would settle it | Ivans recommendation
+|---|---|---|---|
+| Licence for card **images** | tcgdex.dev/assets, README, issues; Scrydex terms | TCGdex says nothing; Scrydex disclaims ownership | Ask TCGdex, or don't show images. Not needed today. | Images can be modified, blurred or mosaiched if needed, lets ship with originals and hope for the best
+| When Delta Reign gets dex numbers upstream | Commits and open PRs | No PR does it | Nothing; §2.2 removes the dependency | OK
+| Home server's free memory and cron jobs | SSH | Tailscale is stopped on this Mac | Start Tailscale and rerun | Sorry, tailscale is up, try again
+| Container's real memory use with the full dataset | Measured on macOS only | Not deployed | Run the image with the 128 MB limit | I think we have enough memory on the server, dont worry
+| Stage accuracy for 554 cards absent from pokemontcg.io | Join by set and number | No second source | Hand-check; low impact per §2.1 | same as 2.2, OK
+
+### 6. Decisions for Ivan
+
+| Q | Decision | Options and consequence | Recommendation | Ivan's decision
+|---|---|---|---|---|
+| 1 | Promos and mini-sets | Include: 45 sets. Exclude: 43. Both reach 1,025. | **Exclude**: not sold as normal packs | Yes, exclude
+| 2 | Subsets | Separate: 45 picks. Folded into parent: 42. With Q1 excluded too: **40**. | **Fold**: they come out of the same packs | Yes, Fold
+| 3 | Cards with no stage data | Accept or reject: no change to the sets (45 either way) | **Reject** unless `evolveFrom` is set; simplest | Yes, reject, already answered above
+| 4 | How far back | Sword & Shield onward: 1,009 from 35 sets. Without a cutoff: 1,025 from 40, oldest Lost Thunder (2018). | **No cutoff** | No cutoff, cut off can come later by reverse searching all pokemon until the last one is found on the older set
+| 5 | Refresh | See §7 | Weekly pull request | Monthly
+| 6 | Which answer to show | 40 strictly newest-first, or 29 after dropping redundant sets | **Offer both**; it fits the options menu | both
+| 7 | Baby pre-evolutions | Ignore: 1,025. Literal: 1,016 at most. | **Ignore** | Don't ignore, the idea is to complete a pokedex
+
+The 16 species lost with a Sword & Shield cutoff: Treecko, Grovyle, Sceptile, Wynaut, Happiny, Munchlax, Nihilego, Pheromosa, Xurkitree, Celesteela, Kartana, Guzzlord, Poipole, Naganadel, Stakataka, Blacephalon.
+
+---
+
+## 7. Tradeoffs
+
+**Refresh: pull request or live fetch**
+
+| | Buys | Costs |
+|---|---|---|
+| Scheduled job opens a PR with new JSON | History, review, easy undo, no credentials on the server | You merge and redeploy; a deploy rebuilds the web app |
+| Server fetches to a volume | No manual step | No review or history; needs a volume, restart logic and rollback |
+
+I would prefer scheduled job, I think
+
+**Rainbow vs gold outline**
+
+| | Buys | Costs |
+|---|---|---|
+| One "secret" colour | Simple, single source | Loses the white outline you asked for |
+| Guess from other fields | Might keep both | Unproven; nobody has checked that a reliable signal exists |
+
+**Not a real tradeoff:** TCGdex vs Scrydex. TCGdex is free and licensed, and its gaps are fillable.
+If available use both, falling back into a single secret color is also ok, just do it for all relevant cards: either all have rainbow and gold or all have secret color
